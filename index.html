@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Wat Ounalom Monastery Management System">
+    <title>Wat Ounalom Monastery - Norng System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c7a7b;
+            --primary-dark: #285e61;
+            --primary-light: #81e6d9;
+            --primary-bg: #e6fffa;
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --success-color: #38a169;
+            --error-color: #e53e3e;
+            --warning-color: #dd6b20;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+            --card-bg: #ffffff;
+            --header-bg: linear-gradient(135deg, #2c7a7b 0%, #285e61 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Battambang', cursive;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 20px;
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path fill="white" d="M50 0C22.4 0 0 22.4 0 50s22.4 50 50 50 50-22.4 50-50S77.6 0 50 0zm0 90c-22.1 0-40-17.9-40-40s17.9-40 40-40 40 17.9 40 40-17.9 40-40 40zm20-40c0 11-9 20-20 20s-20-9-20-20 9-20 20-20 20 9 20 20z"/></svg>');
+            opacity: 0.1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-title {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .members-table-container {
+            overflow-x: auto;
+            margin-top: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            background: white;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .members-table th,
+        .members-table td {
+            padding: 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .members-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+        }
+
+        .members-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .members-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .status {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #f0fff4;
+            color: var(--success-color);
+            border: 1px solid #c6f6d5;
+        }
+
+        .error {
+            background: #fff5f5;
+            color: var(--error-color);
+            border: 1px solid #fed7d7;
+        }
+
+        .warning {
+            background: #fffaf0;
+            color: var(--warning-color);
+            border: 1px solid #feebcb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            font-size: 2rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #e6fffa;
+            color: var(--primary-dark);
+            margin-top: 2rem;
+            font-weight: bold;
+        }
+
+        /* Connection error */
+        .connection-error {
+            text-align: center;
+            padding: 2rem;
+            background: #fff5f5;
+            border-radius: var(--border-radius);
+            margin: 2rem 0;
+            border: 1px solid #fed7d7;
+        }
+
+        .connection-error h3 {
+            color: var(--error-color);
+            margin-bottom: 1rem;
+        }
+
+        .connection-error ul {
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.75rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-family: 'Battambang';
+            font-size: 1rem;
+            margin: 0.5rem 0.25rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .content {
+                padding: 1.5rem;
+            }
+            
+            .members-table th,
+            .members-table td {
+                padding: 1rem 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 1.5rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Icons */
+        .icon-large {
+            font-size: 1.5rem;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .status-monk {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+        }
+        
+        .status-novice {
+            background-color: #fff5eb;
+            color: #4620dd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-place-of-worship"></i> Welcome to Norng System</h1>
+            <p>សូមស្វាគមន៍មកកាន់គេហទំព័រកុដិសាលាបាលីD របស់វត្តឧណ្ណាលោម</p>
+        </div>
+
+        <div class="content">
+            <div id="status"></div>
+            <div id="connection-error" class="connection-error" style="display: none;">
+                <h3><i class="fas fa-exclamation-triangle"></i> រៀនធ្វើតេស្តក្នុងការ Hosting លេងទេ</h3>
+                
+                <button class="btn" onclick="testConnection()">
+                    <i class="fas fa-sync-alt"></i> កុដិសាលាបាលី D
+                </button>
+            </div>
+
+            <!-- Members Section -->
+            <div id="members-section">
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-members">0</div>
+                        <div class="stat-label"><i class="fas fa-users"></i> សមាជិកសរុប</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-monks">0</div>
+                        <div class="stat-label"><i class="fas fa-user-alt"></i> ភិក្ខុ</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-novices">0</div>
+                        <div class="stat-label"><i class="fas fa-user"></i> សាមណេរ</div>
+                    </div>
+                </div>
+                <h2 class="form-title"><i class="fas fa-list"></i> បញ្ជីសមាជិកទាំងអស់</h2>
+                <div id="members-list"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-user"></i> By Venerable Norng</p>
+            <p>© 2024 Wat Ounalom Monastery. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let isServerConnected = false;
+
+        // Initialize the application
+        function initApp() {
+            testConnection();
+        }
+
+        // Show/hide connection error
+        function toggleConnectionError(show) {
+            document.getElementById('connection-error').style.display = show ? 'block' : 'none';
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Test connection
+        async function testConnection() {
+            try {
+                showStatus('កំពុងភ្ជាប់ទៅកាន់ម៉ាស៊ីនបម្រើ...', 'loading');
+                toggleConnectionError(false);
+                
+                const response = await fetch('http://localhost:5001/api/health', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    isServerConnected = true;
+                    showStatus('✅ ភ្ជាប់ជោគជ័យ: ' + data.message, 'success');
+                    loadMembers();
+                } else {
+                    throw new Error('Server returned error status');
+                }
+            } catch (error) {
+                isServerConnected = false;
+                showStatus('❌ ភ្ជាប់បរាជ័យ: សូមពិនិត្យមើល Server', 'error');
+                toggleConnectionError(true);
+                
+                // Show demo data if server is not available
+                showDemoData();
+            }
+        }
+
+        // Show demo data when server is not available
+        function showDemoData() {
+            const demoMembers = [
+                { id: 1, name: "ព្រែក គន្ធី", age: 18, group_name: "D", role: "មេកុដិ", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 2, name: "ត្រោក ភាស់", age: 1, group_name: "D", role: "អនុកុដិ", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 3, name: "ផន ផាត់", age: 4, group_name: "D", role: "អនុកុដិ", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 4, name: "ភឹម ណង", age: 3, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 5, name: "យឺម យ៉ាន", age: 2, group_name: "D", role: "សមាជិក", province: "កំពង់ធំ", status: "ភិក្ខុ" },
+                { id: 6, name: "សេង សុវណ្ណឆៃ", age: 4, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 7, name: "បូ លន់", age: 1, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 8, name: "សឿន ជំនោ", age: 1, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 9, name: "ញឹន ធាន", age: 1, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "ភិក្ខុ" },
+                { id: 10, name: "គាម ណាកន", age: 11, group_name: "D", role: "សមាជិក", province: "កំពង់ធំ", status: "សាមណេរ" },
+                { id: 11, name: "ធន ចន្ធី", age: 9, group_name: "D", role: "សមាជិក", province: "កំពង់ស្ពឺ", status: "សាមណេរ" }
+            ];
+            
+            updateStats(demoMembers);
+            renderMembersTable(demoMembers);
+            showStatus('⚠️ កំពុងប្រើទិន្នន័យគំរូ ដោយសារម៉ាស៊ីនបម្រើមិនអាចភ្ជាប់បាន', 'warning');
+        }
+
+        // Load members
+        async function loadMembers() {
+            try {
+                if (!isServerConnected) {
+                    showDemoData();
+                    return;
+                }
+                
+                showStatus('កំពុងផ្ទុកទិន្នន័យសមាជិក...', 'loading');
+                
+                const response = await fetch('http://localhost:5001/api/members');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load members');
+                }
+                
+                const result = await response.json();
+                const members = result.data || result;
+                
+                updateStats(members);
+                renderMembersTable(members);
+                showStatus('✅ ផ្ទុកបញ្ជីសមាជិកជោគជ័យ', 'success');
+            } catch (error) {
+                showStatus('❌ មានបញ្ហាក្នុងការផ្ទុកទិន្នន័យ', 'error');
+                showDemoData();
+            }
+        }
+
+        // Render members table
+        function renderMembersTable(members) {
+            let tableHTML = `
+                <div class="members-table-container">
+                    <table class="members-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> ល.រ</th>
+                                <th><i class="fas fa-signature"></i> នាម</th>
+                                <th><i class="fas fa-birthday-cake"></i> វស្សា</th>
+                                <th><i class="fas fa-house-user"></i> កុដិ</th>
+                                <th><i class="fas fa-map-marker-alt"></i> ខេត្ត</th>
+                                <th><i class="fas fa-user-tag"></i> តួនាទី</th>
+                                <th><i class="fas fa-venus-mars"></i> ភេទ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (members.length === 0) {
+                tableHTML += `
+                    <tr>
+                        <td colspan="7" style="text-align: center;">
+                            <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>មិនមានទិន្នន័យសមាជិក
+                        </td>
+                    </tr>
+                `;
+            } else {
+                members.forEach(member => {
+                    const statusClass = member.status === "ភិក្ខុ" ? "status-monk" : "status-novice";
+                    tableHTML += `
+                        <tr>
+                            <td>${member.id}</td>
+                            <td>${member.name}</td>
+                            <td>${member.age}</td>
+                            <td>${member.group_name || member.group}</td>
+                            <td>${member.province || 'មិនមាន'}</td>
+                            <td>${member.role}</td>
+                            <td><span class="status-badge ${statusClass}">${member.status || 'មិនមាន'}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            document.getElementById('members-list').innerHTML = tableHTML;
+        }
+
+        // Update statistics
+        function updateStats(members) {
+            if (members && members.length > 0) {
+                document.getElementById('total-members').textContent = members.length;
+                
+                // Count monks and novices
+                const monks = members.filter(member => member.status === "ភិក្ខុ").length;
+                const novices = members.filter(member => member.status === "សាមណេរ").length;
+                
+                document.getElementById('total-monks').textContent = monks;
+                document.getElementById('total-novices').textContent = novices;
+            }
+        }
+
+        // Initialize app when page loads
+        window.onload = initApp;
+    </script>
+</body>
+</html>
